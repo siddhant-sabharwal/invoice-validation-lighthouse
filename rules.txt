@@ -1,0 +1,32 @@
+INVOICE VALIDATION LIGHTHOUSE — INDIAN AP RULES
+
+1. GST RATE AND COMPONENTS
+
+- Recognise 5%, 12%, 18% and 28% as common rates found in historical Indian invoice data. These four rates are not an exhaustive or universally current schedule.
+- For live work, determine the rate from the HSN or SAC, the applicable time of supply, the notification in force, and any relevant exemption, special treatment or cess. Use the CBIC Tax Information Portal at https://taxinformation.cbic.gov.in/ for notifications and amendments. A PO or invoice is evidence of the recorded rate, not legal authority for that rate.
+- In the test fixture, use the frozen item-to-rate mapping. The mapping is intended for testing and does not establish a current legal rate for any SKU.
+- Generally, apply CGST plus the corresponding SGST or UTGST for an intra-state supply and IGST for an inter-state supply. Determine supply type from the relevant supplier location, place of supply and applicable treatment. Do not derive it from the shipping address alone.
+- Compute line or invoice tax according to the approved rounding method. Respect discounts and taxable charges. Compare arithmetic and the expected GST rate independently.
+
+2. PAN AND GSTIN
+
+- PAN has 10 characters in the usual pattern of five letters, four digits and one letter: ^[A-Z]{5}[0-9]{4}[A-Z]$. The fourth character indicates holder category. A format check does not establish identity, status or ownership.
+- A standard domestic PAN-based GSTIN has 15 characters: state code (2), PAN (10), registration entity character (1), usually Z (1), and a base-36 check character (1).
+- Basic domestic format: ^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$. Validate the state code and checksum separately where supported. Route special identifier types or unresolved format issues for review.
+- For the checksum, process the first 14 uppercase characters from right to left, alternating multipliers 2 and 1 from the rightmost character. Map characters using 0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ. For each product, add the quotient and remainder on division by 36. The check character is the base-36 digit at (36 - sum mod 36) mod 36.
+- Compare GSTIN with the approved vendor record. For live registration status, use the GST portal at https://www.gst.gov.in/ through the organisation's approved process.
+- PAN is embedded in a GSTIN. Mask both the standalone PAN and the embedded PAN in output. Use the state code alone when showing it is useful.
+
+3. DUPLICATE INVOICES
+
+- Exact checks use the supplier GSTIN, Indian financial year (1 April to 31 March), document type and invoice number. Check trusted prior transactions and earlier records in the same batch.
+- A resend with the same invoice number, line items, amount, date, and PO and receipt references supports a confirmed duplicate when the earlier record is authoritative.
+- Case, spacing, slash or hyphen changes, leading zeros, OCR substitutions, repeated totals and cross-channel resends are near-duplicate signals. Preserve the source number and send ambiguous cases to review. Normalisation alone never establishes a confirmed duplicate.
+- Distinct suppliers, financial years and document types can legitimately share an invoice number. Handle credit notes, debits and reversals using their own document types and references.
+
+4. BANK-CHANGE CONTROLS
+
+- Compare the payment identifier to the last approved vendor-master record. Prefer a stable token generated in an approved system. For an internal raw comparison, preserve leading zeros and compare the actual account, IFSC and approved beneficiary information.
+- An unexpected account, changed IFSC or beneficiary, urgency near a payment run, a lookalike sender domain, a first-time third-party beneficiary, or an invoice-only bank update warrants review.
+- Hold the recommendation for payment approval while an authorised person confirms the change through an established vendor contact and the normal maker-checker process. Keep evidence of approval in the vendor-master system.
+- A change signal is not evidence that fraud occurred. Never display bank values, tokens or PAN in reconciliation output.
